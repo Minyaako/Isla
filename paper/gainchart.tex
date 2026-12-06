@@ -1,0 +1,19 @@
+\begin{minipage}{\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\node[anchor=west,font=\small\bfseries,text=ink] at (.04,1.78){六段内找全的题数};
+\fill[ink!58] (6.7,1.73) rectangle +(0.28,.15);
+\node[anchor=west] at (7.02,1.80){单证题（共 22）};
+\fill[teal] (10.44,1.73) rectangle +(0.28,.15);
+\node[anchor=west] at (10.78,1.80){跨回双证题（共 98）};
+\foreach \y/\name/\dbl/\all in {.99/整问混合重排/53/75,.34/Isla/61/83}{
+\node[anchor=east,font=\small] at (2.65,\y){\name};
+\fill[ink!6] (2.85,\y-.17) rectangle (14.85,\y+.17);
+\fill[ink!58] (2.85,\y-.17) rectangle (5.05,\y+.17);
+\pgfmathsetmacro{\last}{5.05+.10*\dbl}
+\fill[teal] (5.05,\y-.17) rectangle (\last,\y+.17);
+\node[white,font=\footnotesize\bfseries] at (3.95,\y){22};
+\node[white,font=\footnotesize\bfseries] at ({(5.05+\last)/2},\y){\dbl};
+\node[anchor=west,text=ink,font=\footnotesize\bfseries] at (\last+.06,\y){\all/120};}
+\end{tikzpicture}
+\captionof{figure}{按证据需求拆解表~\ref{main} 的总体差异。每条底带表示同一批 120 题，有色部分表示找全；两种方法的净差全部来自跨回双证题。}\label{fig:double}
+\end{minipage}

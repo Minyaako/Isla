@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#eceeed" />
+  <title>MemoSearch · 联想记忆检索</title>
+  <meta name="description" content="《红楼梦》人物·事件联想检索实验。本地全文、自动 NER/SRL 记忆图、BM25 与图扩散对比、原文回溯。" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="showcase.css" />
+  <script defer src="app.js"></script>
+  <script defer src="showcase.js"></script>
+</head>
+<body id="pageTop">
+ <a class="skip-nav" href="#searchForm">跳到检索</a>
+ <header class="showcase-nav"><a class="showcase-brand" href="#pageTop"><svg class="brand-symbol" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24V8l12 10L28 8v16M4 8l12 16L28 8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg> MEMOSEARCH <small>联想记忆检索系统</small></a><nav aria-label="主导航"><a href="#searchZone">语义检索</a><a href="#association">联想网络</a><a href="#memoryTitle">跨回目证据</a></nav><div class="nav-tools"><button id="motionToggle" type="button" aria-pressed="false">减少动效</button><button id="settingsToggle" type="button" aria-expanded="false" aria-controls="settingsPanel">实验配置 <span>↗</span></button></div></header>
+ <button class="settings-scrim" id="settingsScrim" aria-label="关闭实验配置" hidden></button>
+ <div class="shell">
+   <aside class="sidebar" id="settingsPanel" aria-label="实验配置" inert><button id="closeSettings" class="close-btn" aria-label="关闭实验配置">×</button>
+     <a class="brand" href="#top"><div class="brand-mark">M<span>·</span></div><div><strong>MemoSearch</strong><small>联想记忆实验室</small></div></a>
+     <div class="sidebar-section-label">语料空间</div>
+     <div class="corpus-card">
+       <div class="cover" aria-hidden="true"><div class="seal">红楼梦</div><div class="cover-inner">一部小说<br/>一座记忆宫殿</div><div class="cover-ring"></div></div>
+       <strong>《红楼梦》</strong><span>中文古典长篇小说</span>
+       <div id="corpusBadge" class="corpus-badge"><i></i>演示语料</div>
+     </div>
+     <div class="side-note" id="corpusNote">正在连接本地全文与自动记忆图。</div>
+     <button id="loadFull" class="btn btn-primary side-action" type="button"><span>↧</span> 载入本地 120 回全文</button>
+     <button id="loadSample" class="btn btn-outline side-action" type="button">切换人工剧情小样例</button>
+     <button id="importBtn" class="btn btn-outline side-action" type="button"><span>↥</span> 导入本地 TXT / JSON</button>
+     <input id="fileInput" type="file" accept=".txt,.json" hidden />
+     <div class="mode-control"><label for="graphMode">记忆图构建</label><select id="graphMode"><option value="auto">本地自动抽取</option><option value="manual">人工种子基线</option></select><button id="buildAuto" class="btn btn-outline side-action" type="button" hidden>构建当前语料自动图</button><p id="buildProgress" role="status" aria-live="polite"></p></div>
+     <div class="mode-control"><label for="retrievalMode">检索方式</label><select id="retrievalMode"><option value="memory">分问题联想 + 证据聚焦（实验）</option><option value="detail">原文细节检索 + 联想</option><option value="qwen">Qwen3 纯语义（实验）</option><option value="qwen_hybrid">Qwen3 + 关键词（实验）</option><option value="rerank">深度重排（实验）</option><option value="hybrid" selected>BGE 语义 + 关键词</option><option value="lexical">仅关键词（对照）</option></select><p id="semanticStatus" role="status">正在检查本地语义索引</p></div><div class="sidebar-divider"></div>
+     <div class="sidebar-section-label">阅读范围</div>
+     <div class="range-box"><span>检索截至</span><strong id="chapterLimitText">第 120 回</strong></div>
+     <input id="chapterLimit" type="range" min="1" max="120" value="120" aria-label="检索上限回目，避免剧透" />
+     <div class="range-hint">自动图按阅读范围构建人物与事件。人工基线仅过滤正文。</div>
+     <div class="sidebar-bottom"><span class="tiny-square"></span>基于图扩散的阅读实验<br/><small>非生成式问答 · 所有结果需回到原文核对</small></div>
+   </aside>
+   <main class="main" id="top">
+     <div class="topbar"><span>本地运行 · 中文长文本检索</span><div class="topbar-right"><span id="statusDot" class="dot"></span><span id="statusText">正在连接本地服务</span><button id="aboutBtn" class="icon-btn" title="关于算法">?</button></div></div>
+     <section class="hero">
+       <h1>从一个问题，<br/><em>找到一条证据链。</em></h1>
+       <div class="hero-intro"><p>定位相关事件，展开跨回目关联，<br/>回到原文核对每一条线索。</p><span>语义检索 / 记忆图扩散 / 跨章节证据</span></div>
+     </section>
+     <section class="query-box" id="searchZone" aria-label="检索区域">
+       <div class="query-heading"><span>从一个问题开始</span><span id="corpusCaption">当前演示语料 · 红楼梦</span></div>
+
+       <form id="searchForm"><label for="query" class="sr-only">搜索人物、事件或剧情线索</label><svg class="query-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="query" type="text" autocomplete="off" placeholder="试着描述一个人物、事件，或你记得的情节……" value="宝玉为什么挨打？此前发生了哪些事情？"/><button class="search-btn" type="submit">开始联想搜索 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></form>
+       <div class="examples"><span>演示问题</span><button data-query="金钏儿被赶出去、投井和贾环告状之间有什么联系" type="button">金钏事件的前后联系</button><button data-query="宝玉为什么挨打" type="button">宝玉挨打的前因</button><button data-query="袭人与蒋玉函的婚姻和早先的汗巾有什么联系" type="button">一条汗巾的跨回目线索</button></div>
+     </section>
+     <div id="notice" class="notice" role="status" aria-live="polite"></div>
+     <section class="metrics" aria-label="数据概览">
+       <div class="metric"><div class="metric-label">文本回目 <span>↗</span></div><div class="metric-value"><strong id="metricChapters">—</strong><small>CHAPTERS</small></div></div>
+       <div class="metric"><div class="metric-label">记忆片段 <span>↗</span></div><div class="metric-value"><strong id="metricChunks">—</strong><small>CHUNKS</small></div></div>
+       <div class="metric"><div class="metric-label">人物节点 <span>↗</span></div><div class="metric-value"><strong id="metricPeople">—</strong><small>ENTITIES</small></div></div>
+       <div class="metric"><div class="metric-label">事件候选 <span>↗</span></div><div class="metric-value"><strong id="metricEvents">—</strong><small id="eventKind">AUTO</small></div></div>
+     </section>
+     <ol class="demo-progress" aria-label="联想搜索流程"><li id="stepSearch" aria-current="step"><b>01</b> 定位事件</li><li id="stepAssociate"><b>02</b> 展开跨回目关联</li><li id="stepEvidence"><b>03</b> 核对原文</li></ol>
+     <section class="network-section" id="association" aria-labelledby="networkTitle">
+       <div class="workbench-heading"><div><h2 id="networkTitle">01　定位事件与线索</h2><p id="stageDescription">检索完成后，查看片段与人物、事件之间的真实关系。</p></div><button type="button" class="replay-btn" id="replayMemory">播放关联过程 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 10 7-10 7z"/></svg></button></div>
+       <div class="memory-stage" data-stage="all"><div class="stage-toolbar"><div class="stage-tabs" role="group" aria-label="记忆展示步骤"><button type="button" data-stage="chunks" aria-pressed="false">定位片段</button><button type="button" data-stage="links" aria-pressed="false">展开关联</button><button type="button" data-stage="all" aria-pressed="true">对照证据</button></div><span id="networkInfo">等待检索</span></div>
+       <div class="stage-content"><aside class="source-peek"><span class="peek-label">检索起点</span><h3 id="seedTitle">等待文本命中</h3><p id="seedQuote">输入问题，在长文本中定位与线索相关的原文。</p><button id="seedOpen" type="button" disabled>阅读原文 <span>↗</span></button></aside>
+       <div class="network-wrap"><div class="graph-column-labels"><span>人物</span><span>事件候选</span><span>原文片段</span></div><svg id="networkSvg" viewBox="0 0 640 320" role="group" aria-label="检索记忆联想网络"></svg><p class="graph-help">选择文本节点回看原文 · 悬停节点查看直接连接</p></div>
+       <aside class="source-peek related-peek"><span class="peek-label">关联对照</span><h3 id="relatedTitle">等待关联结果</h3><p id="relatedQuote">将检索结果与关联结果放在同一张画布中对照。</p><button id="relatedOpen" type="button" disabled>核对原文 <span>↗</span></button></aside></div>
+       <div class="stage-foot"><span><i></i> 当前查询的真实子图</span><span>关联提供线索，原文提供依据。</span></div></div>
+     </section>
+     <details class="retrieval-details"><summary>查看完整检索列表与双路对照</summary><div class="section-title"><div><h2>检索结果，双路对照</h2></div><span id="timing">准备就绪</span></div>
+     <section class="result-grid">
+       <div class="result-panel"><div class="panel-header"><div class="panel-heading"><div><strong>直接检索</strong><small id="directMethod">正在检查检索模式</small></div></div><span id="directCount" class="pill">0 RESULTS</span></div><div class="results" id="directResults"></div></div>
+       <div class="result-panel association-panel"><div class="panel-header"><div class="panel-heading"><div><strong>联想增强检索</strong><small>当前召回结果 + 人物事件图 + PageRank</small></div></div><span id="assocCount" class="pill">0 RESULTS</span></div><div class="results" id="assocResults"></div></div>
+     </section>
+     </details><section class="evidence-section demo-evidence" aria-labelledby="memoryTitle">
+       <div class="section-title"><div><h2 id="memoryTitle">02　展开跨回目关联</h2></div><button id="exportFacts" class="btn btn-outline" type="button" disabled>导出事实与证据</button></div>
+       <div class="continue-search"><div><span>沿着同一个问题继续</span><p id="activeQuestion">等待检索结果</p></div><button id="continueAssociation" class="btn btn-primary" type="button" disabled>展开跨回目关联 →</button></div>
+       <p class="demo-explanation">相关线索形成候选连接。选择证据卡，打开完整原文核对角色、行为与出处。</p>
+       <form id="factForm" class="fact-form" hidden><label for="factQuery">想追溯的事件或说法</label><div><input id="factQuery" maxlength="300" value="宝玉挨打及其后续影响" /><button id="buildFacts" class="btn btn-primary" type="submit">提取并拼接事实</button></div></form>
+       <p id="factStatus" role="status" aria-live="polite">先定位事件，再展开关联。首次处理可能需要数分钟，已有结果直接读取本地缓存。</p>
+       <div id="factTimeline" class="fact-timeline" aria-label="原文证据章节索引" hidden></div><div id="factResults"></div>
+     </section>
+     <details class="evidence-section diagnostics"><summary>抽取证据与实体消歧 <span>EXTRACTION LAB ↗</span></summary><section aria-labelledby="evidenceTitle"><div class="section-title"><div><h2 id="evidenceTitle">每一次联想，都有原文可循。</h2></div><button id="exportEvents" class="btn btn-outline" type="button">导出事件 JSON</button></div><p class="evidence-note">查看模型识别的人名、别名归一依据和谓词论元。候选可能包含误识别；歧义称谓不会强制指派。</p><label for="personSelect">人物候选</label><select id="personSelect"><option value="">等待载入</option></select><p id="evidenceStatus" role="status" aria-live="polite"></p><div id="mentionTable" class="table-wrap"></div><div id="eventEvidence"></div></section></details>
+     <details class="evidence-section"><summary>旧版 SRL 事件候选浏览（诊断用）</summary><section aria-labelledby="legacyMemoryTitle">
+       <div class="section-title"><div><h2 id="legacyMemoryTitle">谓词与人物线索</h2></div><button id="exportMemory" class="btn btn-outline" type="button">导出情景记忆</button></div>
+       <p class="evidence-note">沿参与者追溯不同回目的事件，展开关联依据并回看原文。顺序表示叙述位置；共享人物或行为不代表因果。</p>
+       <form id="memoryForm" class="memory-filters"><label>参与人物<select id="memoryPerson"><option value="">全部人物</option></select></label><label>行为词<input id="memoryPredicate" placeholder="如：打、劝、哭" maxlength="80" /></label><label>回目<select id="memoryChapter"><option value="0">全部回目</option></select></label><button class="btn btn-primary" type="submit">查看情景</button></form>
+       <p id="memoryStatus" role="status" aria-live="polite">载入语料后可浏览情景记忆。</p>
+       <div class="memory-layout"><div><div id="memoryList"></div><div class="memory-pages"><button id="memoryPrev" class="btn btn-outline" type="button" disabled>上一页</button><button id="memoryNext" class="btn btn-outline" type="button" disabled>下一页</button></div></div><aside id="memoryRelated" aria-label="跨回目关联详情"><p class="no-results">选择一个事件的“跨回目关联”，查看其他回目的相关情景。</p></aside></div>
+     </section>
+     </details>
+     <footer><span>MemoSearch · 基于类脑联想记忆的中文长文本检索</span><span id="sourceLabel">来源随当前语料显示</span></footer>
+   </main>
+ </div>
+ <dialog id="readerDialog" class="reader-modal" aria-labelledby="dialogTitle"><div class="dialog-top"><div><small>FULL TEXT / SOURCE VIEW</small><h3 id="dialogTitle"></h3></div><button class="close-btn" id="closeReader" type="button" aria-label="关闭">×</button></div><div class="dialog-content"><p id="dialogMeta"></p><article id="dialogText"></article></div><div class="dialog-footer"><a id="dialogSource" target="_blank" rel="noopener noreferrer">查看当前语料来源 ↗</a><span>文本来源以当前导入语料为准</span></div></dialog>
+ <dialog id="aboutDialog" class="reader-modal about-modal" aria-labelledby="aboutTitle"><div class="dialog-top"><div><small>METHOD / EVIDENCE</small><h3 id="aboutTitle">关于这个 Demo</h3></div><button class="close-btn" id="closeAbout" type="button" aria-label="关闭">×</button></div><div class="dialog-content"><p><strong>检索：</strong>本地 Python BM25 与 Personalized PageRank，复用原项目的真实检索引擎。</p><p><strong>自动图：</strong>HanLP NER 识别人名、SRL 抽取谓词和论元，结合上下文及别名规则归一；每条候选保留原文证据。人工种子模式单独提供对照。</p><p><strong>语料：</strong>默认读取本机已有的 120 回全文与抽取缓存。上传 TXT/JSON 在本地处理，不发送到外部模型服务。首次下载模型需要联网。</p><p><strong>范围：</strong>事件和实体仍为待核验候选，图关系不等同于因果。可选 BGE 混合召回、Qwen3 纯语义或混合召回，以及 BGE 深度重排。Qwen3 使用通用事件角色检索指令；各模式仍需核验原文。Qwen3 当前仅支持已建索引的全文，其他语料可使用关键词模式。</p></div></dialog>
+</body>
+</html>

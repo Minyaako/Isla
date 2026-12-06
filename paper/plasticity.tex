@@ -1,0 +1,32 @@
+\subsection{从一次漏证到一条可重用的读者联系}\label{sec:plasticity}
+以表~\ref{main} 中 Isla 的首次检索为起点，预先选定的八题中有三题证据齐全，另五题都只找到了首问的证据。模拟读者为这五题各写一条连接，从展示的首问证据指向核实的次问原文。随后冻结五条记录，重访五道原问，检查其余 115 道原题，并用十道新双问检验重用。每个目标对应两道新题，首问改用另一回中的事实，次问仍需同一目标原文。表~\ref{feedback} 比较相同反馈在四种使用方式下的结果。
+
+\begin{table}[htbp]\centering \small
+\caption{五次读者纠正的效果。数值为各组找全题数，三组分别计分。各策略共用同一个首次检索结果和同一批反馈。}\label{feedback}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+使用读者经验的方式 & 教过的错题 /5 & 其余原题 /115 & 换线索题 /10\\\midrule
+写入前 &0&83&1\\
+只给候选内已有目标加分 &1&83&1\\
+问句匹配，且旧来源段再次出现才调入 &5&83&1\\
+{\color{teal}\bfseries 问句线索激活已学目标} &\textbf{5}&83&\textbf{2}\\\bottomrule
+\end{tabular*}
+\par\vspace{9pt}\input{feedbackchart}
+
+\end{table}
+只给候选中已有的目标加分，五道错题能修复一道。允许把池外目标调入后，原 120 题从 83 题找全升至 88 题，其余 115 题的找全状态逐题保持。再次提同一道问题时，原来的来源段往往也会出现，两种调入方式都修复了五题。改从另一回的情节提问后，要求来源段再次出现的策略只找全 1 道；按新问句激活目标则找全 2 道（图~\ref{fig:reuse}）。
+
+新增的一题就是引言中的宝玉双问（图~\ref{readertrace}）。读者先从第五十六回照镜的情节指向第六十二回。再次提问时，第十九回“只是剥栗子”给出首问依据，已有连接又将第六十二回“仍往红香圃寻众姐妹”调到第四席。
+
+\section{结论}
+Isla 让一个动作可以唤回所在情景，也让一次阅读留下通向另一处原文的入口。在两部小说中，首次检索净增的八道全证题都需要跨回查找。五次读者纠正又补全五道原题和一道换线索题。宝玉的例子展示了两种记忆如何配合：短情景帮读者辨认出剥栗子的人，先前留下的连接又让他生日寻人的原文出现在同一组结果里。
+
+\begingroup\small\linespread{0.94}\selectfont\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{teyler} Teyler T J, Rudy J W. The hippocampal indexing theory and episodic memory: Updating the index. \emph{Hippocampus}, 2007. \href{https://doi.org/10.1002/hipo.20350}{doi}.
+\bibitem{baldassano} Baldassano C, Chen J, Zadbood A, et al. Discovering event structure in continuous narrative perception and memory. \emph{Neuron}, 2017. \href{https://doi.org/10.1016/j.neuron.2017.06.041}{doi}.
+\bibitem{hippo} Gutiérrez B J, Shu Y, Gu Y, et al. HippoRAG: Neurobiologically inspired long-term memory for large language models. \emph{NeurIPS}, 2024.
+\bibitem{em} Fountas Z, Benfeghoul M A, Oomerjee A, et al. Human-inspired episodic memory for infinite context LLMs. \emph{ICLR}, 2025.
+\bibitem{qwen} Zhang Y, Li M, Long D, et al. Qwen3 Embedding: Advancing text embedding and reranking through foundation models. 2025. \href{https://arxiv.org/abs/2506.05176}{arXiv}.
+\bibitem{bge} Beijing Academy of Artificial Intelligence. \href{https://huggingface.co/BAAI/bge-reranker-v2-m3}{BGE-reranker-v2-m3}. Model card.
+\bibitem{bliss} Bliss T V P, Lømo T. Long-lasting potentiation of synaptic transmission in the dentate area of the anaesthetized rabbit following stimulation of the perforant path. \emph{J Physiol}, 1973. \href{https://doi.org/10.1113/jphysiol.1973.sp010273}{doi}.
+\bibitem{rrf} Cormack G V, Clarke C L A, Büttcher S. Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. \emph{SIGIR}, 2009.
+\end{thebibliography}\endgroup

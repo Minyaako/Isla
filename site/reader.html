@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111c1b">
+  <title>联想阅览室 · Isla</title>
+  <link rel="stylesheet" href="/reader.css">
+  <link rel="stylesheet" href="/reader-atlas.css">
+  <script defer src="/reader-field.js"></script>
+  <script defer src="/reader-atlas.js"></script>
+  <script defer src="/reader.js"></script>
+</head>
+<body>
+  <a href="#question" class="skip">跳到检索</a>
+  <header class="mast">
+    <div class="mast-inner">
+      <a class="brand" href="/" aria-label="Isla 联想阅览室首页"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span>Isla</a>
+      <span class="mast-separator"></span><span class="mast-label">类脑联想记忆</span>
+      <a class="archive" href="/paper.pdf">研究论文</a>
+      <a href="https://github.com/Minyaako/Isla" class="project-link">GitHub</a>
+      <a class="project-link" href="/classic">经典工作台 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div class="title-line"><span class="section-mark" aria-hidden="true"></span><h1>联想阅览室</h1></div>
+      <label class="book-control"><span>当前语料</span><select id="book" aria-label="当前语料"><option value="sanguo">三国演义</option><option value="hongloumeng">红楼梦</option></select></label>
+    </div>
+    <div class="spread">
+      <section class="atlas" aria-labelledby="atlas-title">
+        <div class="atlas-bar">
+          <h2 id="atlas-title"><span class="live-dot"></span>联想图谱</h2>
+          <div class="atlas-tools"><label><span class="sr">检索方式</span><select aria-label="检索方式" id="mode"><option value="scene">情景联想 · Isla</option><option value="link">人物与事件图</option><option value="retain">双问 · 只保留首段</option><option value="event">双问 · 首段与事件补位</option><option value="passage">段落反馈</option><option value="frozen">冻结记忆</option></select></label>
+          <button id="motion" class="motion" type="button" aria-label="暂停图谱动效" aria-pressed="false" title="暂停图谱动效">Ⅱ</button></div>
+        </div>
+        <div class="field" id="field">
+          <canvas id="terrain" aria-hidden="true"></canvas>
+          <div id="overview-layer" aria-label="浏览全书人物和事件"></div>
+          <div id="overview-nav" hidden>
+            <button type="button" id="overview-back">← 全书</button>
+            <span id="overview-caption"></span>
+          </div>
+          <svg id="wires" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div id="node-layer" aria-label="检索所得的原文节点"></div>
+          <div class="scale" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div id="live-field" hidden>
+            <svg id="live-map" role="img" aria-label="当前查询已找到的节点与连接"></svg>
+            <div id="live-empty">等待第一条线索</div>
+          </div>
+          <div class="field-foot"><span id="field-label">等待检索</span><span id="field-stat">—</span></div>
+        </div>
+        <div id="trace-log" hidden>
+          <div id="live-note" role="status" aria-live="polite"></div>
+          <ol id="trace-steps" aria-label="本次检索实际经历的阶段"></ol>
+        </div>
+        <div class="dock">
+          <form id="ask"><label for="question">向原文提问</label>
+            <div class="query-line"><textarea id="question" rows="2" maxlength="500" required></textarea>
+            <button id="submit" type="submit">检索 <span aria-hidden="true">↗</span></button></div>
+          </form>
+          <div class="examples" id="examples" aria-label="示例问题"></div>
+        </div>
+      </section>
+      <section class="folio" aria-labelledby="folio-title">
+        <div class="folio-bar"><h2 id="folio-title">原文证据</h2><span id="folio-meta">卷首选读</span></div>
+        <div id="tabs" aria-label="选择原文片段" hidden></div>
+        <div id="paper" class="paper"></div>
+        <div id="feedback-actions" class="feedback-actions" hidden>
+          <button id="endorse" type="button">这段有用</button>
+          <button id="reject" type="button">这段没用</button>
+          <button id="connect" type="button">连接另一段 <span aria-hidden="true">↗</span></button>
+        </div>
+        <div id="history" class="history" hidden><span id="history-text"></span><button id="undo" type="button">撤销</button></div>
+        <div class="feedback-report" id="weight-change" role="status" hidden></div>
+        <section class="feedback-report" id="impact-panel" aria-labelledby="impact-title" hidden>
+          <h3 id="impact-title">反馈前后的原文排名</h3>
+          <p id="impact-note"></p>
+          <div id="impact-list"></div>
+        </section>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <footer><span>Isla <i>/</i> 联想检索实验</span><span id="book-footer">三国演义 · 全 120 回</span></footer>
+  </main>
+  <dialog id="link-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><div><small>读者反馈</small><h2 id="dialog-title">连接原文证据</h2></div><button id="close-dialog" type="button" aria-label="关闭连接窗口">×</button></div>
+    <p id="source-note"></p>
+    <div class="dialog-tabs"><button type="button" id="show-results" aria-pressed="true">本次检索</button><button type="button" id="show-lookup" aria-pressed="false">查找其他回目</button></div>
+    <form id="lookup" hidden><label>回目<input id="chapter" type="number" value="1" min="1" max="120" required></label><label>关键词（可选）<input id="keyword" type="search" maxlength="80"></label><button type="submit">查找原文</button></form>
+    <p id="dialog-status" role="status" aria-live="polite"></p>
+    <div id="targets"></div>
+  </dialog>
+</body>
+</html>

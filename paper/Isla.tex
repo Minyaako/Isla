@@ -1,0 +1,48 @@
+% !TeX program = xelatex
+\documentclass[UTF8,zihao=-4,a4paper,fontset=fandol]{ctexart}
+\usepackage[left=23.5mm,right=23.5mm,top=22mm,bottom=23mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,tikz,caption,hyperref}
+\usepackage{graphicx}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{193844}\definecolor{teal}{HTML}{14736D}\definecolor{rust}{HTML}{A85638}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,pdftitle={Isla：面向中文长文本的类脑联想记忆检索}}
+\captionsetup{font=small,labelfont=bf,labelsep=quad,skip=4pt}
+\ctexset{section={format=\Large\bfseries,aftername=\quad,beforeskip=10pt,afterskip=5pt},subsection={format=\normalsize\bfseries,aftername=\quad,beforeskip=7pt,afterskip=4pt}}
+\linespread{1.06}\setlength{\parskip}{0pt}\setlength{\parindent}{2em}\pagestyle{plain}\raggedbottom
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\newcommand{\note}[1]{\par\noindent{\footnotesize\color{ink}#1\par}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{ink} Isla：面向中文长文本的类脑联想记忆检索\par}
+\vspace{5pt}{\small Isla: Brain-Inspired Associative Memory for Chinese Long-Text Retrieval}
+\end{center}
+\noindent\textbf{摘要}\quad
+读者往往记得故事里的一个动作，却想不起事情发生在哪一回。本文提出中文长文本检索系统 Isla，借鉴情景记忆的两种特性：局部线索可以唤起一段经历，读者后来发现的联系也可以改变下一次回忆。Isla 在全书中查找与提问相关的短情景，沿同回邻接关系补入上下文，再从中选出六段有出处的原文。如果有证据遗漏，读者可以把眼前的一段连到遗漏处。相似问题再次出现时，这条连接可以将目标段重新带入候选。在两部小说的 120 道题中，Isla 和表现最好的整问检索对照均找全了 22 道单证题。在另外 98 道需要跨回取证的题中，二者分别找全 61 道和 53 道。在模拟反馈实验中，五次纠正补全了五道原题。十道改换首问线索的新题中，还有一道因此找全了两处证据。
+
+\par\smallskip\noindent{\small\textbf{关键词}\quad 类脑联想记忆；情景分段；线索唤回；相关反馈；长文本检索}
+\par\smallskip\noindent{\small\textbf{Abstract.} Isla recalls short narrative episodes and reuses reader-supplied links in the same passage pool. With six passages per question, Isla and a lexical–dense reranker solved all 22 single-evidence questions. Isla recovered both passages for 61 of 98 cross-chapter questions, versus 53 for the reranker. Five corrections repaired the five teaching questions and one additional question with a different initial cue.}
+
+\par\noindent{\small\textbf{Keywords}\quad brain-inspired associative memory; episodic segmentation; cued recall; relevance feedback; long-text retrieval}
+
+\par\smallskip\noindent{\small\textbf{项目仓库}\quad\url{https://github.com/Minyaako/Isla}}
+
+\section{引言}
+一段经历可以有多个入口。海马索引理论提出，经历中的不同成分由共同索引联系，接触局部线索有助于恢复相关表征\cite{teyler}。对连续叙事的研究也发现，人会在观看和回忆故事时把经验组织为具有边界的事件\cite{baldassano}。把这一思路用于小说检索，首先要决定一次经历应当怎样存下来。存得太长，关键动作容易淹没在对话里；存得太短，找到了动作，又可能读不到它的来由。
+
+以《红楼梦》为例，读者可以凭“照镜”认出宝玉，也可以凭他停下话头“剥栗子”认出他。如果接着问他生日时往何处寻众姐妹，两种问法都要找回第六十二回的红香圃。前半问给出人物身份，后半问所需的事实却在另一回。Isla 将书中的情景与邻接关系作为首次唤回的入口；若生日原文缺席，读者还可以从已展示段连向它，让下一次提问有机会借用这次阅读的经验。
+
+HippoRAG 说明了实体线索如何沿索引传播\cite{hippo}，EM-LLM 展示了事件分段与邻近上下文的作用\cite{em}。Isla 将这两个层次落在可核查的原文上（图~\ref{overview}）。书本提供情景及其上下文，读者可以在原本相隔甚远的段落之间建立联系。下面先说明这两种线索如何共同决定读者看到的六段原文，再分别考察首次检索与反馈后的变化。
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=.92\linewidth]{architecture.pdf}
+\captionof{figure}{Isla 的联想记忆流程。实线表示从原文编码到检索输出的路径，虚线表示读者连接的写入与激活。}\label{overview}\end{minipage}
+
+\input{method}
+
+
+\input{evaluation}
+
+
+\input{mechanisms}
+
+
+\input{plasticity}
+\end{document}

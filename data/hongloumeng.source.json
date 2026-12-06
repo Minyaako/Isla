@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/hankinghu/literature-books/blob/master/红楼梦.txt",
+  "retrieved_date": "2026-10-25",
+  "original_sha256": "b22ec7ca8ce99f1e98c7fa0ee21dc0db724f77c96b40c99b7b1bc4e967bbe08d",
+  "normalized_sha256": "0055be8c3092e726bec364c77ac6ad5fe70c170a7c231afd7578f1b40f707fdd",
+  "chapters": 120,
+  "characters": 857908,
+  "processing": "第N章 → 第N回; remove standalone (本章完); normalize line endings",
+  "edition": "Public TXT transcription; precise print edition unverified"
+}

@@ -1,0 +1,41 @@
+/* Presentation uses returned retrieval data; playback never simulates backend progress. */
+(() => {
+ 'use strict';
+ const $=id=>document.getElementById(id), reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ let paused=reduce.matches,timers=[],ready=false,seed=null,related=null;
+ const panel=$('settingsPanel'),toggle=$('settingsToggle'),stage=document.querySelector('.memory-stage');
+ const next=$('continueAssociation');let activeQuery='';
+ function progress(step){['stepSearch','stepAssociate','stepEvidence'].forEach((id,i)=>{if(i===step)$(id).setAttribute('aria-current','step');else $(id).removeAttribute('aria-current');$(id).classList.toggle('is-done',i<step);});}
+ document.addEventListener('memory:reset',()=>{next.disabled=true;activeQuery='';$('activeQuestion').textContent='正在定位当前问题的事件与线索';progress(0);});
+ document.addEventListener('memory:result',e=>{activeQuery=e.detail.query;$('activeQuestion').textContent=activeQuery;next.disabled=false;next.textContent='展开跨回目关联 →';progress(1);});
+ next.addEventListener('click',()=>{if(!activeQuery)return;$('factQuery').value=activeQuery;$('factForm').requestSubmit();next.disabled=true;next.textContent='正在组织原文证据…';progress(1);});
+ document.addEventListener('memory:facts',()=>{progress(2);next.textContent='重新核对关联 →';});
+ new MutationObserver(()=>{if(activeQuery){next.disabled=$('buildFacts').disabled;if(!next.disabled&&next.textContent==='正在组织原文证据…')next.textContent='展开跨回目关联 →';}}).observe($('buildFacts'),{attributes:true,attributeFilter:['disabled']});
+ function settings(open){document.body.classList.toggle('settings-open',open);panel.inert=!open;$('settingsScrim').hidden=!open;toggle.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open)$('closeSettings').focus();else toggle.focus();}
+ toggle.addEventListener('click',()=>settings(!document.body.classList.contains('settings-open')));$('closeSettings').addEventListener('click',()=>settings(false));$('settingsScrim').addEventListener('click',()=>settings(false));
+ document.addEventListener('keydown',e=>{if(!document.body.classList.contains('settings-open'))return;if(e.key==='Escape'){settings(false);return;}if(e.key==='Tab'){const list=[...panel.querySelectorAll('a,button,input,select')].filter(n=>!n.disabled&&n.getClientRects().length),first=list[0],end=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();end.focus();}else if(!e.shiftKey&&document.activeElement===end){e.preventDefault();first.focus();}}});
+ function stop(){timers.forEach(clearTimeout);timers=[];$('replayMemory').disabled=!ready;}
+ const captions={chunks:'定位片段：突出本次检索召回的原文节点。',links:'展开关联：沿真实邻接关系，查看人物与事件候选。',all:'对照证据：查看两侧原文，并逐段核对关联依据。'};
+ function setStage(value){stage.dataset.stage=value;document.querySelectorAll('.stage-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stage===value)));if(ready)$('stageDescription').textContent=captions[value];}
+ document.querySelectorAll('.stage-tabs button').forEach(b=>b.addEventListener('click',()=>{stop();setStage(b.dataset.stage);}));
+ function playback(){stop();if(!ready)return;if(paused){setStage('all');return;}setStage('chunks');$('replayMemory').disabled=true;timers.push(setTimeout(()=>setStage('links'),1100),setTimeout(()=>{setStage('all');$('replayMemory').disabled=false;},2700));}
+ $('replayMemory').disabled=true;$('replayMemory').addEventListener('click',playback);
+ function motion(){document.body.classList.toggle('motion-paused',paused);$('motionToggle').textContent=paused?'开启动效':'减少动效';$('motionToggle').setAttribute('aria-pressed',String(paused));if(paused){stop();setStage('all');}}
+ $('motionToggle').addEventListener('click',()=>{paused=!paused;motion();});reduce.addEventListener('change',()=>{paused=reduce.matches;motion();});motion();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();setStage('all');}});
+ document.addEventListener('memory:reset',()=>{stop();ready=false;seed=related=null;peek('seed',null);peek('related',null);$('replayMemory').disabled=true;$('stageDescription').textContent='等待新的检索结果。';});
+ function peek(prefix,c){$(prefix+'Title').textContent=c?`第 ${c.chapter} 回 · ${c.chapter_title}`:'暂无结果';$(prefix+'Quote').textContent=c?c.text.slice(0,180)+(c.text.length>180?'…':''):'请换一个问题，或调整当前语料与检索范围。';$(prefix+'Open').disabled=!c;}
+ document.addEventListener('memory:result',e=>{stop();seed=e.detail.direct[0]?.chunk||null;related=e.detail.associated.find(h=>h.chunk.id!==seed?.id)?.chunk||e.detail.associated[0]?.chunk||null;ready=e.detail.network.nodes.length>0;peek('seed',seed);peek('related',related);const se=e.detail.direct[0]?.answer_evidence,re=e.detail.associated.find(h=>h.chunk.id===related?.id)?.answer_evidence;if(se)$('seedQuote').textContent=se.quote;if(re)$('relatedQuote').textContent=re.quote;setStage('all');$('replayMemory').disabled=!ready;if(!ready)$('stageDescription').textContent='本次没有可展示的关联节点，请调整问题后重试。';});
+ function open(c,container){if(!c)return;const button=[...$(container).querySelectorAll('[data-open]')].find(b=>b.dataset.open===c.id);button?.click();}
+ $('seedOpen').addEventListener('click',()=>open(seed,'directResults'));$('relatedOpen').addEventListener('click',()=>open(related,'assocResults'));
+ const statusObserver=new MutationObserver(()=>{const busy=$('statusDot').classList.contains('busy');document.body.classList.toggle('search-active',busy);if(busy){stop();ready=false;seed=related=null;peek('seed',null);peek('related',null);$('seedTitle').textContent='正在定位文本';$('relatedTitle').textContent='等待关联结果';$('seedQuote').textContent='正在读取本地检索结果。';$('relatedQuote').textContent='结果返回后，展示当前查询的原文与邻接关系。';$('stageDescription').textContent='本地检索处理中，完成后可播放关联过程。';$('replayMemory').disabled=true;setStage('all');}else if($('statusDot').classList.contains('bad')){$('stageDescription').textContent='检索未完成，请查看错误提示后重试。';}});statusObserver.observe($('statusDot'),{attributes:true,attributeFilter:['class']});
+ const svg=$('networkSvg');
+ function clearFocus(){svg.classList.remove('graph-focused');svg.querySelectorAll('.is-connected').forEach(n=>n.classList.remove('is-connected'));}
+ function focusNode(node){clearFocus();if(!node)return;const id=node.dataset.node,linked=new Set([id]);svg.querySelectorAll('.net-edge').forEach(edge=>{if(edge.dataset.source===id||edge.dataset.target===id){edge.classList.add('is-connected');linked.add(edge.dataset.source);linked.add(edge.dataset.target);}});svg.querySelectorAll('.net-node').forEach(n=>{if(linked.has(n.dataset.node))n.classList.add('is-connected');});svg.classList.add('graph-focused');}
+ svg.addEventListener('pointerover',e=>focusNode(e.target.closest('.net-node')));svg.addEventListener('pointerleave',clearFocus);svg.addEventListener('focusin',e=>focusNode(e.target.closest('.net-node')));svg.addEventListener('focusout',clearFocus);
+ document.querySelectorAll('[data-fact-query]').forEach(b=>b.addEventListener('click',()=>{$('factQuery').value=b.dataset.factQuery;$('factQuery').focus();}));
+ function clearTimeline(){$('factTimeline').replaceChildren();$('factTimeline').hidden=true;}
+ document.addEventListener('memory:clear',clearTimeline);$('factForm').addEventListener('submit',clearTimeline);
+ document.addEventListener('memory:facts',e=>{clearTimeline();const selected=new Set(e.detail.selected),facts=e.detail.facts.filter(f=>e.detail.intent==='multi_episode_evidence'||selected.has(f.id));facts.forEach(f=>{const b=document.createElement('button');b.type='button';b.textContent=`第 ${f.chapter} 回`;const label=document.createElement('small');label.textContent='定位原文证据';b.append(label);b.addEventListener('click',()=>{const target=[...$('factResults').querySelectorAll('[data-fact-open]')].find(n=>n.dataset.factOpen===f.id);target?.closest('.memory-card')?.scrollIntoView({behavior:paused?'instant':'smooth',block:'center'});if(target){target.focus({preventScroll:true});}});$('factTimeline').append(b);});$('factTimeline').hidden=!facts.length;});
+ new MutationObserver(()=>{const title=document.querySelector('.corpus-card>strong')?.textContent||'当前语料';$('corpusCaption').textContent='当前语料 · '+title;}).observe(document.querySelector('.corpus-card'),{subtree:true,childList:true,characterData:true});
+})();

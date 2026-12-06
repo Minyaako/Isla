@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv*/
+models/
+*.sqlite3*
+*.log
+data/site_uploads/
+data/fact_memory/
+*.aux
+*.out

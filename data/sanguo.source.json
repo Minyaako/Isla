@@ -1,0 +1,11 @@
+{
+  "work": "三国演义",
+  "source": "https://github.com/hankinghu/literature-books/blob/master/三国演义.txt",
+  "git_blob": "debfcb703043b085cbbe77d6e687475560ec5a58",
+  "source_sha256": "2407fb054ea0c25b624b40ad5c927f901c9ddd314166026f686b47028440ae43",
+  "corpus_sha256": "cabf2a9b2b9a58414c385eaaaedafe3b2d5564cdca7dd6a242861a5985369afd",
+  "preprocessing": "CRLF → LF；行首第N章改第N回；删除独立的(本章完)。",
+  "chapters": 120,
+  "characters": 596835,
+  "chunks_450_overlap80": 1682
+}

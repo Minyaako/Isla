@@ -1,0 +1,26 @@
+\begin{figure}[htbp]\centering 
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[teal!6,rounded corners=2pt] (-.12,.09) rectangle (15.05,.67);
+\node[anchor=west,text=ink,font=\scriptsize\bfseries] at (.03,3.64){索引配置};
+\node[anchor=west,text=ink,font=\scriptsize\bfseries] at (12.05,3.64){双证};
+\node[anchor=west,text=ink,font=\scriptsize\bfseries] at (13.6,3.64){承接};
+\fill[teal] (4.68,3.69) circle (.085);\node[anchor=west,font=\scriptsize] at (4.82,3.69){最终六段找全};
+\draw[ink!70,thick,fill=white] (7.35,3.69) circle (.085);\node[anchor=west,font=\scriptsize] at (7.50,3.69){候选四十段找全};
+\foreach \v in {65,70,75,80,85,90}{
+\pgfmathsetmacro{\coord}{4.3+(\v-65)*.25}
+\draw[ink!12] (\coord,.16)--(\coord,3.12);
+\node[font=\scriptsize,text=ink!68] at (\coord,3.29){\v};}
+\foreach \y/\name/\finalN/\poolN/\doubleN/\bridgeN in {2.83/仅标准段/69/77/49/11,2.21/等长短情景/79/87/57/18,1.60/等长短情景＋邻居/81/89/59/20,.99/意外度边界/80/87/58/19,.38/意外度边界＋邻居/83/90/61/21}{
+\pgfmathsetmacro{\u}{4.3+(\finalN-65)*.25}
+\pgfmathsetmacro{\v}{4.3+(\poolN-65)*.25}
+\node[anchor=west,font=\small] at (.05,\y){\name};
+\draw[ink!45,thick] (\u,\y)--(\v,\y);
+\fill[teal] (\u,\y) circle (.086);
+\draw[ink!72,thick,fill=white] (\v,\y) circle (.086);
+\node[anchor=east,text=teal,font=\scriptsize\bfseries] at (\u-.12,\y){\finalN};
+\node[anchor=west,text=ink,font=\scriptsize] at (\v+.12,\y){\poolN};
+\node[font=\scriptsize] at (12.42,\y){\doubleN/98};
+\node[font=\scriptsize] at (14.12,\y){\bridgeN/52};}
+\end{tikzpicture}
+\caption{同一批 120 题上的情景索引消融。每行两点的间距表示进入候选、但未能在最终六段中保全的题数。右侧两列分别给出两类跨回题的六段找全数。}\label{abl}
+\end{figure}

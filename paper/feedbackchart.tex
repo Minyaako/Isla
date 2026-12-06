@@ -1,0 +1,23 @@
+\begin{minipage}{\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\node[anchor=west,font=\small\bfseries,text=ink] at (.05,1.88){逐题观察写入前后};
+\node[anchor=west,text=ink] at (2.72,1.37){教过的错题（5 道）};
+\node[anchor=west,text=ink] at (7.10,1.37){换线索题（10 道）};
+\node[anchor=east] at (2.29,.84){写入前};
+\node[anchor=east,font=\footnotesize\bfseries,text=teal] at (2.29,.30){写入后};
+\foreach \i in {0,...,4}{
+ \draw[ink!52] ({2.97+.45*\i},.84) circle (.115);
+ \fill[teal] ({2.97+.45*\i},.30) circle (.115);}
+\foreach \i in {0,...,9}{
+ \draw[ink!52] ({7.34+.45*\i},.84) circle (.115);
+ \draw[ink!52] ({7.34+.45*\i},.30) circle (.115);}
+\foreach \y in {.84,.30}{\fill[ink!75] (7.34,\y) circle (.118);}
+\fill[teal] (8.24,.30) circle (.118);
+\node[anchor=west,text=teal,font=\footnotesize\bfseries] at (5.14,.30){+5};
+\node[anchor=west,text=teal,font=\footnotesize\bfseries] at (11.73,.30){+1};
+\draw[ink!52] (6.2,1.90) circle (.09);\node[anchor=west] at (6.36,1.89){缺证};
+\fill[ink!75] (8.27,1.90) circle (.09);\node[anchor=west] at (8.44,1.89){原已找全};
+\fill[teal] (11.12,1.90) circle (.09);\node[anchor=west] at (11.30,1.89){新补全};
+\end{tikzpicture}
+\captionof{figure}{五次纠正带来的逐题变化。上下对齐的两个点代表同一道题；写入后用问句线索激活已学目标。其余 115 道原题的找全状态全部保持。}\label{fig:reuse}
+\end{minipage}
