@@ -396,6 +396,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {"status": "ok"})
         files = {"/": ("reader.html", "text/html; charset=utf-8"), "/index.html": ("reader.html", "text/html; charset=utf-8"),
                  "/classic": ("index.html", "text/html; charset=utf-8"),
+                 "/articles": ("articles.html", "text/html; charset=utf-8"),
+                 "/articles.js": ("articles.js", "text/javascript; charset=utf-8"),
+                 "/article-file.js": ("article-file.js", "text/javascript; charset=utf-8"),
                  "/paper.pdf": ("paper.pdf", "application/pdf"),
                  "/reader.js": ("reader.js", "text/javascript; charset=utf-8"),
                  "/reader-field.js": ("reader-field.js", "text/javascript; charset=utf-8"),

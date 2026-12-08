@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>上传文章 · Isla</title>
+  <link rel="stylesheet" href="/reader.css">
+  <script defer src="/article-file.js"></script><script defer src="/articles.js"></script>
+</head>
+<body>
+  <header class="mast"><div class="mast-inner"><a class="brand" href="/">Isla</a><a class="archive" href="/">返回联想阅览室</a></div></header>
+  <main>
+    <div class="heading"><div class="title-line"><span class="section-mark"></span><h1>自己的文章</h1></div></div>
+    <div class="spread">
+      <section class="atlas" aria-labelledby="upload-title">
+        <div class="atlas-bar"><h2 id="upload-title">上传文章</h2></div>
+        <div class="dock">
+          <label for="file">选择 TXT、Markdown 或章节 JSON 文件</label>
+          <p><input type="file" id="file" accept=".txt,.md,.json"></p>
+          <p>单个文件最多 6 MB、200 万字符。普通文章可直接上传，无需划分章节。</p>
+          <p id="loaded" role="status"></p>
+        </div>
+        <form id="ask" class="dock"><label for="question">检索这篇文章</label>
+          <div class="query-line"><textarea id="question" rows="2" maxlength="500" required disabled placeholder="输入关键词或与文章有关的问题"></textarea>
+          <button id="submit" disabled>检索 ↗</button></div>
+        </form>
+      </section>
+      <section class="folio" aria-labelledby="evidence-title"><div class="folio-bar"><h2 id="evidence-title">原文证据</h2></div>
+        <div class="paper" id="evidence"></div><p id="status" class="status" role="status"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
